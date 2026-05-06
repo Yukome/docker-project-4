@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  xeyes:
+    build:
+      context: .
+      dockerfile: Dockerfile.xeyes
+    container_name: xeyes_container
+    environment:
+      - DISPLAY=host.docker.internal:0
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix
+    networks:
+      - x11-network
+
+  javacalc:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: java_calculator_container
+    environment:
+      - DISPLAY=host.docker.internal:0
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix
+    networks:
+      - x11-network
+    depends_on:
+      - xeyes
+
+  gedit:
+    build:
+      context: .
+      dockerfile: Dockerfile.gedit
+    container_name: gedit_container
+    environment:
+      - DISPLAY=host.docker.internal:0
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix
+    networks:
+      - x11-network
+    depends_on:
+      - xeyes
+
+networks:
+  x11-network:
+    driver: bridge
